@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - PhucKhang Store</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, system-ui, sans-serif; }
+        body { background-color: #f5f5f7; color: #1d1d1f; padding: 40px 20px; }
+        
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        h1 { font-size: 32px; margin-bottom: 30px; text-align: center; }
+
+        .cart-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px 0; border-bottom: 1px solid #d2d2d7; 
+        }
+        .item-info h3 { font-size: 18px; margin-bottom: 5px; }
+        .item-info p { color: #bf4800; font-weight: 600; }
+
+        .total-section { margin-top: 30px; text-align: right; border-top: 2px solid #1d1d1f; padding-top: 20px; }
+        .total-section h2 { font-size: 24px; margin-bottom: 20px; }
+
+        .btn { border: none; padding: 15px 30px; border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 600; transition: 0.2s; }
+        .btn-checkout { background: #0071e3; color: white; width: 100%; }
+        .btn-checkout:hover { background: #0077ed; }
+        .btn-back { background: none; color: #0071e3; text-decoration: none; display: inline-block; margin-bottom: 20px; }
+        .btn-clear { background: #ff3b30; color: white; padding: 8px 15px; font-size: 12px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="btn-back">← Quay lại cửa hàng</a>
+    <h1>Giỏ hàng của bạn</h1>
+
+    <div id="cart-list">
+        <!-- Danh sách món hàng sẽ hiện ở đây -->
+    </div>
+
+    <div class="total-section">
+        <h2 id="total-price">Tổng cộng: 0 đ</h2>
+        <button class="btn btn-checkout" onclick="checkout()">Thanh toán ngay</button>
+        <button class="btn btn-clear" onclick="clearCart()">Xóa toàn bộ giỏ hàng</button>
+    </div>
+</div>
+
+<script>
+    function loadCart() {
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
+        const listDiv = document.getElementById("cart-list");
+        let total = 0;
+
+        if (cart.length === 0) {
+            listDiv.innerHTML = "<p style='text-align:center; padding: 40px;'>Giỏ hàng đang trống. Hãy chọn món đồ bạn thích nhé!</p>";
+            document.getElementById("total-price").innerText = "Tổng cộng: 0 đ";
+            return;
+        }
+
+        listDiv.innerHTML = "";
+        cart.forEach((item, index) => {
+            total += Number(item.price);
+            listDiv.innerHTML += `
+                <div class="cart-item">
+                    <div class="item-info">
+                        <h3>${item.name}</h3>
+                        <p>${Number(item.price).toLocaleString()} đ</p>
+                    </div>
+                    <button style="color: #ff3b30; background: none; border:none; cursor:pointer;" onclick="removeItem(${index})">Xóa</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("total-price").innerText = `Tổng cộng: ${total.toLocaleString()} đ`;
+    }
+
+    function removeItem(index) {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        cart.splice(index, 1);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        loadCart();
+    }
+
+    function clearCart() {
+        if(confirm("Bạn muốn xóa sạch giỏ hàng?")) {
+            localStorage.removeItem("cart");
+            loadCart();
+        }
+    }
+
+    function checkout() {
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
+        if(cart.length === 0) return alert("Giỏ hàng trống, không thể thanh toán!");
+        
+        alert("Cảm ơn Khang đã mua sắm! Đơn hàng đang được xử lý.");
+        localStorage.removeItem("cart");
+        window.location.href = "index.html";
+    }
+
+    // Chạy hàm load khi mở trang
+    loadCart();
+</script>
+
+</body>
+</html>
